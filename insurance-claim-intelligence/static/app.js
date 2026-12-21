@@ -104,7 +104,7 @@
       b.addEventListener("click", () => { fill(form, claim); form.requestSubmit(); });
       ex.append(b);
     }
-    $("#reset", form).addEventListener("click", () => { form.reset(); clearErrors(form); out.replaceChildren(el("p", { class: "muted" }, "Fill in the claim, or load an example, to see its score.")); });
+    $("#clear", form).addEventListener("click", () => { form.reset(); clearErrors(form); out.replaceChildren(el("p", { class: "muted" }, "Fill in the claim, or load an example, to see its score.")); });
     form.addEventListener("submit", async (e) => {
       e.preventDefault(); clearErrors(form);
       const claim = {};
@@ -113,6 +113,8 @@
         const r = await window.ClaimIntel.score(claim);
         if (r.error) { showErrors(form, r.fields || {}); out.replaceChildren(el("div", { class: "note" }, "Please correct the highlighted fields.")); return; }
         renderResult(out, r);
+        // On a phone the result sits below the long form, so bring it into view.
+        if (window.matchMedia("(max-width: 900px)").matches) out.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) { out.replaceChildren(el("div", { class: "note" }, "Scoring failed: " + err.message)); }
     });
   }
